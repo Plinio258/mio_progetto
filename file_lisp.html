@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archivio LISP e Tabelle</title>
+
+<style>
+/* =================================
+   IMPOSTAZIONI GENERALI
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 25px;
+    background: #000;
+}
+
+/* =================================
+   CONTENITORE PRINCIPALE
+================================= */
+
+.contenitore-principale {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    column-gap: 15px;
+    width: 100%;
+    max-width: 1600px;
+    margin: 10px auto;
+    align-items: start;
+}
+
+.colonna-sinistra,
+.colonna-destra {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 10px;
+}
+
+/* =================================
+   CONTENITORI
+================================= */
+
+#div_elenco,
+#div5,
+#borsa,
+#certificati,
+#div3,
+#div4 {
+    min-width: 0;
+    width: 100%;
+    background: #404040;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+    color: white;
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+/* =================================
+   TABELLE
+================================= */
+
+.tabella-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.azioni,
+.lisp-tabella {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+}
+
+.azioni th,
+.lisp-tabella th {
+    padding: 5px 7px;
+    line-height: 14px;
+    font-size: 11px;
+    font-weight: normal;
+    color: white;
+    background: #263238;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.azioni td,
+.lisp-tabella td {
+    padding: 4px 7px;
+    line-height: 14px;
+    font-size: 11px;
+    font-weight: normal;
+    background: #e8f1fa;
+    border-bottom: 1px solid #ddd;
+    vertical-align: top;
+}
+
+.azioni tr:hover td,
+.lisp-tabella tr:hover td {
+    background: #c5e1e8;
+}
+
+/* =================================
+   ARCHIVIO LISP
+================================= */
+
+#lisp-tabelle {
+    width: 100%;
+}
+
+.lisp-cartella {
+    margin-bottom: 15px;
+    min-width: 0;
+}
+
+.lisp-cartella h3 {
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 8px 0;
+    text-transform: capitalize;
+}
+
+.lisp-tabella td:first-child,
+.lisp-tabella td:last-child {
+    white-space: nowrap;
+}
+
+.lisp-tabella td:nth-child(2) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#stato-lisp {
+    color: white;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* =================================
+   MOBILE
+================================= */
+
+@media (max-width: 650px) {
+    body {
+        margin: 10px;
+    }
+
+    .contenitore-principale {
+        grid-template-columns: 1fr;
+        row-gap: 10px;
+    }
+
+    .lisp-tabella {
+        min-width: 520px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenitore-principale">
+
+    <!-- COLONNA SINISTRA -->
+    <div class="colonna-sinistra">
+
+        <!-- ARCHIVIO LISP -->
+        <div id="div_elenco">
+
+            <h2>Archivio comandi LISP</h2>
+
+            <div id="lisp-tabelle">
+                <p style="color:white;font-size:12px;">
+                    Caricamento cartelle LISP...
+                </p>
+            </div>
+
+            <p id="stato-lisp"></p>
+
+        </div>
+
+        <!-- DIV ORIGINALE 1 -->
+        <div id="div5">
+            <h2>2</h2>
+        </div>
+
+        <!-- DIV ORIGINALE 2 -->
+        <div id="borsa">
+            <h2>3</h2>
+        </div>
+
+    </div>
+
+    <!-- COLONNA DESTRA -->
+    <div class="colonna-destra">
+
+        <!-- DIV ORIGINALE 3 -->
+        <div id="certificati">
+            <h2>4</h2>
+        </div>
+
+        <!-- DIV ORIGINALE 4 -->
+        <div id="div3">
+            <h2>4</h2>
+
+            <table class="azioni">
+                <tbody id="etf-table">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- DIV ORIGINALE 5 -->
+        <div id="div4">
+            <h2>5</h2>
+
+            <table class="azioni">
+                <tbody id="btp-table">
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =================================
+   CONFIGURAZIONE GITHUB
+================================= */
+
+// Inserire il proprietario del repository
+const GITHUB_OWNER = "INSERISCI_UTENTE";
+
+// Inserire il nome del repository
+const GITHUB_REPO = "INSERISCI_REPOSITORY";
+
+// Nome del ramo GitHub
+const GITHUB_BRANCH = "main";
+
+// Cartella che contiene le sottocartelle LISP
+const CARTELLA_LISP = "file_lisp";
+
+
+/* =================================
+   LETTURA CAMPI DAI FILE LISP
+================================= */
+
+function leggiCampoLisp(testo, campo) {
+
+    const regex = new RegExp(
+        "^\\s*;\\s*" + campo + "\\s*;\\s*(.*?)\\s*$",
+        "im"
+    );
+
+    const risultato = testo.match(regex);
+
+    return risultato ? risultato[1].trim() : "";
+}
+
+
+/* =================================
+   CREAZIONE TABELLA
+================================= */
+
+function creaTabellaLisp(nomeCartella, fileLisp) {
+
+    const sezione = document.createElement("section");
+    sezione.className = "lisp-cartella";
+
+    const titolo = document.createElement("h3");
+    titolo.textContent = nomeCartella;
+
+    sezione.appendChild(titolo);
+
+    const contenitore = document.createElement("div");
+    contenitore.className = "tabella-container";
+
+    const tabella = document.createElement("table");
+    tabella.className = "lisp-tabella";
+
+    tabella.innerHTML = `
+        <thead>
+            <tr>
+                <th>Nome file</th>
+                <th>Descrizione</th>
+                <th>Comando</th>
+            </tr>
+        </thead>
+    `;
+
+    const tbody = document.createElement("tbody");
+
+    if (fileLisp.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3">Nessun file LISP presente.</td>
+            </tr>
+        `;
+
+    } else {
+
+        fileLisp.forEach(file => {
+
+            const riga = document.createElement("tr");
+
+            const valori = [
+                file.nome,
+                file.descrizione || "Descrizione non presente",
+                file.comando || "Comando non presente"
+            ];
+
+            valori.forEach(valore => {
+
+                const cella = document.createElement("td");
+
+                // textContent evita l'inserimento di HTML dai file
+                cella.textContent = valore;
+
+                riga.appendChild(cella);
+
+            });
+
+            tbody.appendChild(riga);
+
+        });
+
+    }
+
+    tabella.appendChild(tbody);
+    contenitore.appendChild(tabella);
+    sezione.appendChild(contenitore);
+
+    return sezione;
+}
+
+
+/* =================================
+   CARICAMENTO ARCHIVIO DA GITHUB
+================================= */
+
+async function caricaArchivioLisp() {
+
+    const contenitore = document.getElementById("lisp-tabelle");
+    const stato = document.getElementById("stato-lisp");
+
+    try {
+
+        if (
+            GITHUB_OWNER === "Plinio258" ||
+            GITHUB_REPO === "mio_progetto"
+        ) {
+            throw new Error(
+                "Configura GITHUB_OWNER e GITHUB_REPO nello script."
+            );
+        }
+
+        const apiBase =
+            "https://api.github.com/repos/" +
+            encodeURIComponent(GITHUB_OWNER) + "/" +
+            encodeURIComponent(GITHUB_REPO) +
+            "/contents/";
+
+        const parametri = "?ref=" +
+            encodeURIComponent(GITHUB_BRANCH);
+
+        // Lettura delle sottocartelle
+        const rispostaCartelle = await fetch(
+            apiBase + CARTELLA_LISP + parametri
+        );
+
+        if (!rispostaCartelle.ok) {
+            throw new Error(
+                "Errore nella lettura della cartella file_lisp: HTTP " +
+                rispostaCartelle.status
+            );
+        }
+
+        const elementi = await rispostaCartelle.json();
+
+        const cartelle = elementi
+            .filter(elemento => elemento.type === "dir")
+            .sort((a, b) =>
+                a.name.localeCompare(b.name, "it")
+            );
+
+        contenitore.innerHTML = "";
+
+        if (cartelle.length === 0) {
+
+            contenitore.textContent =
+                "Nessuna sottocartella trovata.";
+
+            stato.textContent = "";
+            return;
+        }
+
+        let numeroCartelle = 0;
+
+        // Lettura di ogni sottocartella
+        for (const cartella of cartelle) {
+
+            const percorso =
+                CARTELLA_LISP + "/" + cartella.name;
+
+            const rispostaFile = await fetch(
+                apiBase + percorso + parametri
+            );
+
+            if (!rispostaFile.ok) {
+                console.warn(
+                    "Impossibile leggere la cartella:",
+                    cartella.name
+                );
+                continue;
+            }
+
+            const file = await rispostaFile.json();
+
+            const fileLisp = file
+                .filter(elemento =>
+                    elemento.type === "file" &&
+                    /\.lsp$/i.test(elemento.name)
+                )
+                .sort((a, b) =>
+                    a.name.localeCompare(b.name, "it")
+                );
+
+            const dati = [];
+
+            // Lettura dei singoli file LISP
+            for (const elemento of fileLisp) {
+
+                try {
+
+                    const rispostaContenuto = await fetch(
+                        elemento.download_url
+                    );
+
+                    if (!rispostaContenuto.ok) {
+                        continue;
+                    }
+
+                    const testo =
+                        await rispostaContenuto.text();
+
+                    const descrizione = leggiCampoLisp(
+                        testo,
+                        "Descrizione-"
+                    );
+
+                    const comando = leggiCampoLisp(
+                        testo,
+                        "Comando-"
+                    );
+
+                    dati.push({
+                        nome: elemento.name,
+                        descrizione: descrizione,
+                        comando: comando
+                    });
+
+                } catch (erroreFile) {
+
+                    console.warn(
+                        "Errore nel file:",
+                        elemento.name,
+                        erroreFile
+                    );
+
+                }
+
+            }
+
+            // Creazione della tabella della cartella
+            const tabella = creaTabellaLisp(
+                cartella.name,
+                dati
+            );
+
+            contenitore.appendChild(tabella);
+
+            numeroCartelle++;
+
+        }
+
+        stato.textContent =
+            "Cartelle caricate: " + numeroCartelle;
+
+    } catch (errore) {
+
+        console.error(
+            "Errore archivio LISP:",
+            errore
+        );
+
+        contenitore.textContent =
+            "Impossibile caricare l'archivio LISP.";
+
+        stato.textContent = errore.message;
+
+    }
+
+}
+
+
+/* =================================
+   AVVIO
+================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    caricaArchivioLisp
+);
+
+</script>
+
+</body>
+</html>
