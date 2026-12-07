@@ -483,6 +483,7 @@ function leggiCampoLisp(testo, campo) {
    CREAZIONE PULSANTE
 ================================= */
 
+
 function creaPulsante(testo, classe, url, nomeFile, download) {
 
     const pulsante = document.createElement("a");
@@ -493,19 +494,11 @@ function creaPulsante(testo, classe, url, nomeFile, download) {
 
     pulsante.href = url;
 
-    if (!download) {
+    pulsante.target = "_blank";
 
-        /* APERTURA FILE */
+    pulsante.rel = "noopener noreferrer";
 
-        pulsante.target = "_blank";
-
-        pulsante.rel = "noopener noreferrer";
-
-    } else {
-
-        /* DOWNLOAD FILE */
-
-        pulsante.href = "#";
+    if (download) {
 
         pulsante.addEventListener("click", async event => {
 
@@ -513,18 +506,12 @@ function creaPulsante(testo, classe, url, nomeFile, download) {
 
             event.stopPropagation();
 
-            const finestra = window.open("about:blank", "_blank");
-
             try {
 
                 const risposta = await fetch(url);
 
                 if (!risposta.ok) {
-
-                    throw new Error(
-                        "Errore HTTP " + risposta.status
-                    );
-
+                    throw new Error("HTTP " + risposta.status);
                 }
 
                 const blob = await risposta.blob();
@@ -545,33 +532,15 @@ function creaPulsante(testo, classe, url, nomeFile, download) {
                 link.remove();
 
                 setTimeout(() => {
-
                     URL.revokeObjectURL(urlTemporaneo);
-
                 }, 3000);
-
-                if (finestra) {
-
-                    finestra.close();
-
-                }
 
             } catch (errore) {
 
-                if (finestra) {
+                console.error("Errore download:", errore);
 
-                    finestra.close();
-
-                }
-
-                console.error(
-                    "Errore download:",
-                    errore
-                );
-
-                alert(
-                    "Impossibile scaricare il file: " + nomeFile
-                );
+                // Alternativa: apertura diretta del file
+                window.open(url, "_blank");
 
             }
 
@@ -882,11 +851,7 @@ async function caricaArchivioLisp(
             try {
 
 
-                const urlFile = creaUrlRaw(
-
-                    percorso + "/" + elemento.name
-
-                );
+                const urlFile = elemento.download_url;
 
 
                 const rispostaContenuto = await fetch(urlFile);
