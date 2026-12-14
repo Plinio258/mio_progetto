@@ -493,26 +493,122 @@ if(sezione===nome)risultato.push(riga);
 }
 return risultato;
 }
+
+
 // =================================
 // FUNZIONE 1 - CARICAMENTO ETF
+// CON ACQUISTI MULTIPLI
 // =================================
-async function caricaETF(righe){
-etf=[];
-const dati=trovaSezione(righe,"ETF");
-for(const riga of dati){
-const campi=riga.split(",").map(x=>x.trim());
-if(campi.length<5)continue;
-const id=campi[0];
-const isin=campi[1];
-const nome=campi[2];
-const quantita=Number(campi[3]);
-const prezzo=Number(campi[4]);
-if(!id||!isin||!nome||!Number.isFinite(quantita)||!Number.isFinite(prezzo))continue;
-etf.push({id,isin,nome,quantita,prezzo,importo:quantita*prezzo});
+
+function numeroETF(valore) {
+    return Number(
+        String(valore)
+            .trim()
+            .replace(",", ".")
+    );
 }
-mostraETF();
-console.log("ETF caricati:",etf);
+
+async function caricaETF(righe) {
+
+    etf = [];
+
+    const dati = trovaSezione(righe, "ETF");
+
+    for (const riga of dati) {
+
+        const campi = riga.split(",");
+
+        if (campi.length < 4) continue;
+
+        const id = campi[0].trim();
+        const isin = campi[1].trim();
+        const nome = campi[2].trim();
+
+        // Tutto ciò che segue il terzo campo
+        // contiene gli acquisti tra parentesi
+        const testoAcquisti = campi.slice(3).join(",").trim();
+
+        if (!id || !isin || !nome) continue;
+
+        // Estrazione degli acquisti
+        const acquisti = [];
+
+        const regex = /\(([^)]+)\)/g;
+
+        let match;
+
+        while ((match = regex.exec(testoAcquisti)) !== null) {
+
+            const valori = match[1].split(";").map(x => x.trim());
+
+            if (valori.length !== 4) continue;
+
+            const data = valori[0];
+            const quantita = numeroETF(valori[1]);
+            const prezzo = numeroETF(valori[2]);
+            const commissione = numeroETF(valori[3]);
+
+            if (
+                !data ||
+                !Number.isFinite(quantita) ||
+                !Number.isFinite(prezzo) ||
+                !Number.isFinite(commissione) ||
+                quantita <= 0 ||
+                prezzo <= 0
+            ) continue;
+
+            acquisti.push({
+                data,
+                quantita,
+                prezzo,
+                commissione
+            });
+        }
+
+        if (acquisti.length === 0) continue;
+
+        // Quantità complessiva
+        const quantita = acquisti.reduce(
+            (somma, a) => somma + a.quantita,
+            0
+        );
+
+        // Controvalore degli acquisti
+        const controvalore = acquisti.reduce(
+            (somma, a) => somma + a.quantita * a.prezzo,
+            0
+        );
+
+        // Commissioni complessive
+        const commissioni = acquisti.reduce(
+            (somma, a) => somma + a.commissione,
+            0
+        );
+
+        // Prezzo medio ponderato
+        const prezzo = controvalore / quantita;
+
+        // Investimento comprensivo di commissioni
+        const importo = controvalore + commissioni;
+
+        etf.push({
+            id,
+            isin,
+            nome,
+            quantita,
+            prezzo,
+            controvalore,
+            commissioni,
+            importo,
+            acquisti
+        });
+    }
+
+    mostraETF();
+
+    console.log("ETF caricati:", etf);
 }
+
 
 // =================================
 // FUNZIONE 2 - CARICAMENTO CERTIFICATI
@@ -1052,7 +1148,7 @@ function mostraETF(){
             ?quotazione.prezzo
             :null;
 
-        const investimento=e.quantita*e.prezzo;
+       const investimento = e.importo;
 
         const valore=prezzo!==null
             ?e.quantita*prezzo
@@ -1237,7 +1333,7 @@ function mostraGraficoPortafoglio(){
 
     // Somma investimenti ETF
     const totaleETF=etf.reduce(
-        (somma,e)=>somma+e.quantita*e.prezzo,0
+        (somma,e)=>somma+e.importo,0
     );
 
     // Somma investimenti BTP
