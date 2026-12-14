@@ -398,7 +398,7 @@ margin-left: 15px;
 </div>
 <div id="div3">
 <h2>📑 Elenco ETF</h2>
-<button id="apri-etf-rendiconto" onclick="apriSchedaETF_operazioni()" disabled>SCHEDA ETF</button>
+<button id="apri-etf" onclick="apriSchedaETF_operazioni()" disabled>SCHEDA ETF</button>
 <button id="apri-etf" onclick="apriSchedaETF()" disabled>SCHEDA JUSTETF</button>
 <div class="tabella-container">
 <table class="azioni">
@@ -1204,7 +1204,7 @@ function apriSchedaETF(){
     // =================================
 // APERTURA SCHEDA ETF
 // =================================
-function apriSchedaETF_rendiconto(){
+function apriSchedaETF_operazioni(){
     if(!isinETFSelezionato)return;
     const url="https://plinio258.github.io/mio_progetto/scheda_etf.html";
     window.open(url,"_blank","noopener,noreferrer");
