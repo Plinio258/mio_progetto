@@ -1,0 +1,906 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafoglio ETF</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #e8edf3;
+    padding: 20px;
+    color: #26384b;
+}
+
+h2 {
+    color: #24466c;
+}
+
+button {
+    padding: 7px 13px;
+    cursor: pointer;
+    border: 1px solid #999;
+    border-radius: 3px;
+    margin: 4px;
+}
+
+/* TABELLA PRINCIPALE */
+
+#tabellaPrincipale {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 15px;
+}
+
+#tabellaPrincipale th {
+    background: #c4d9ec;
+    padding: 8px;
+}
+
+#tabellaPrincipale td {
+    border: 1px solid #c5d3df;
+    padding: 7px;
+    text-align: center;
+}
+
+#tabellaPrincipale tbody tr:hover {
+    background: #dceaf7;
+    cursor: pointer;
+}
+
+/* POPUP */
+
+#popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,.62);
+    align-items: center;
+    justify-content: center;
+}
+
+#finestra {
+    position: fixed;
+    width: 90%;
+    max-width: 1050px;
+    max-height: 85vh;
+    overflow: auto;
+    background: #bdd6ed;
+    border: 1px solid #555;
+    border-radius: 4px;
+    box-shadow: 0 5px 25px #333;
+    color: #222;
+}
+
+/* TESTATA TRASCINABILE */
+
+#testata {
+    padding: 9px 12px;
+    background: #bdd6ed;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: move;
+    user-select: none;
+    border-bottom: 1px solid #91aac0;
+}
+
+#titoloETF {
+    font-size: 17px;
+    font-weight: bold;
+    color: #173c60;
+}
+
+#isinETF {
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+#quotazione {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff0c8;
+    border: 1px solid #999;
+    padding: 4px 8px;
+}
+
+#quotazione input {
+    width: 90px;
+    padding: 4px;
+    text-align: center;
+    font-weight: bold;
+    color: #28618c;
+    cursor: text;
+}
+
+/* CONTENITORE COMUNE */
+
+#contenitoreDati {
+    overflow-x: auto;
+    margin: 7px 5px;
+}
+
+/* LARGHEZZE IDENTICHE PER TUTTE LE COLONNE */
+
+#riepilogo,
+#tabellaStorico {
+    width: 1000px;
+    min-width: 1000px;
+}
+
+/* RIEPILOGO SOPRA LA TABELLA */
+
+#riepilogo {
+    display: grid;
+
+    grid-template-columns:
+        45px
+        110px
+        60px
+        65px
+        90px
+        105px
+        95px
+        110px
+        115px
+        75px
+        130px;
+
+    gap: 1px;
+    background: #31568e;
+    margin-bottom: 5px;
+}
+
+.cella {
+    height: 43px;
+    min-width: 0;
+    padding: 3px 2px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+
+    background: #778ca5;
+    color: white;
+    overflow: hidden;
+}
+
+.cella small {
+    font-size: 9px;
+    font-weight: normal;
+    margin-bottom: 3px;
+    white-space: normal;
+}
+
+.cella.chiara {
+    background: #d7e8f4;
+    color: #31568e;
+}
+
+.cella.verde {
+    background: #54883c;
+    color: white;
+}
+
+/* TABELLA STORICO */
+
+#tabellaStorico {
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: center;
+}
+
+#tabellaStorico th {
+    background: #d2e3f0;
+    border: 1px solid #899cac;
+    padding: 4px 3px;
+    height: 25px;
+    font-weight: normal;
+    white-space: normal;
+}
+
+#tabellaStorico td {
+    border: 1px solid #b5c9d8;
+    padding: 3px 4px;
+    height: 21px;
+    white-space: nowrap;
+    background: #dfedf7;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#tabellaStorico tbody tr:nth-child(even) td {
+    background: #c9dfef;
+}
+
+#tabellaStorico tbody td:first-child {
+    background: #efc6a9;
+}
+
+#tabellaStorico th:nth-child(10),
+#tabellaStorico th:nth-child(11) {
+    background: #c4dfae;
+}
+
+.positivo {
+    color: #4b843b !important;
+}
+
+.negativo {
+    color: #d44b4b !important;
+}
+
+/* FOOTER */
+
+#footer {
+    padding: 7px 12px;
+    display: flex;
+    justify-content: flex-end;
+    background: #bdd6ed;
+    border-top: 1px solid #91aac0;
+}
+
+#footer button {
+    background: #31568e;
+    color: white;
+    border: 1px solid #24446e;
+    padding: 6px 22px;
+}
+
+#footer button:hover {
+    background: #4775ae;
+}
+
+@media(max-width:700px) {
+    #finestra {
+        width: 96%;
+    }
+
+    #testata {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h2>PORTAFOGLIO ETF</h2>
+
+<input type="file" id="fileTxt" accept=".txt,.csv">
+
+<button onclick="esempio()">Carica esempio</button>
+
+<table id="tabellaPrincipale">
+
+<thead>
+<tr>
+    <th>Rif.</th>
+    <th>ISIN</th>
+    <th>Descrizione</th>
+    <th>Q.tà</th>
+    <th>Prezzo</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<br>
+
+<button onclick="scaricaFile()">
+    SALVA FILE TXT AGGIORNATO
+</button>
+
+
+<!-- POPUP -->
+
+<div id="popup">
+
+    <div id="finestra">
+
+        <!-- TESTATA -->
+
+        <div id="testata">
+
+            <div>
+                <div id="titoloETF"></div>
+                <div id="isinETF"></div>
+            </div>
+
+            <div id="quotazione">
+
+                <div>
+                    <b style="font-size:10px">PREZZO LIVE</b><br>
+
+                    <input
+                        type="number"
+                        id="prezzoLive"
+                        step="0.001"
+                        oninput="aggiornaPopup()">
+                </div>
+
+                <div id="varLive">
+                    0,000%
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIEPILOGO E STORICO -->
+
+        <div id="contenitoreDati">
+
+            <!-- RIEPILOGO SUPERIORE -->
+
+            <div id="riepilogo"></div>
+
+
+            <!-- TABELLA ACQUISTI -->
+
+            <table id="tabellaStorico">
+
+                <colgroup>
+                    <col style="width:45px">
+                    <col style="width:110px">
+                    <col style="width:60px">
+                    <col style="width:65px">
+                    <col style="width:90px">
+                    <col style="width:105px">
+                    <col style="width:95px">
+                    <col style="width:110px">
+                    <col style="width:115px">
+                    <col style="width:75px">
+                    <col style="width:130px">
+                </colgroup>
+
+                <thead>
+                <tr>
+                    <th>Rif.</th>
+                    <th>DATA</th>
+                    <th>VALUTA</th>
+                    <th>Q.TÀ</th>
+                    <th>Prezzo U.</th>
+                    <th>Controvalore</th>
+                    <th>Commissioni</th>
+                    <th>Totale Ordine</th>
+                    <th>Valore Attuale</th>
+                    <th>Var</th>
+                    <th>Gain/Loss</th>
+                </tr>
+                </thead>
+
+                <tbody id="righeStorico"></tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- SOLO CHIUDI -->
+
+        <div id="footer">
+            <button onclick="chiudiPopup()">CHIUDI</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// =====================================
+// VARIABILI
+// =====================================
+
+let righeFile = [];
+let indiceETF = -1;
+let datiETF = null;
+
+
+// =====================================
+// FORMATI
+// =====================================
+
+const euro = n =>
+    Number(n).toLocaleString("it-IT", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+const percentuale = n =>
+    Number(n).toLocaleString("it-IT", {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3
+    }) + "%";
+
+
+// =====================================
+// LETTURA FILE TXT
+// =====================================
+
+document.getElementById("fileTxt").addEventListener(
+    "change", function(e) {
+
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function() {
+
+            righeFile = reader.result.split(/\r?\n/);
+
+            visualizzaETF();
+
+        };
+
+        reader.readAsText(file);
+    }
+);
+
+
+// =====================================
+// ESEMPIO
+// =====================================
+
+function esempio() {
+
+    righeFile = [
+        "1,IE00B4L5Y983,iShares Core MSCI World,99,117.893//(03/10/2025;15;124.56;2.14)(04/11/2026;25;125.26;0.00)(03/12/2026;25;103.11;0.00)"
+    ];
+
+    visualizzaETF();
+}
+
+
+// =====================================
+// ANALISI RIGA TXT
+// =====================================
+
+function analizzaRiga(riga) {
+
+    const pos = riga.indexOf("//");
+
+    const dati = pos >= 0
+        ? riga.substring(0,pos)
+        : riga;
+
+    const storico = pos >= 0
+        ? riga.substring(pos+2)
+        : "";
+
+    const p = dati.split(",");
+
+    const operazioni = [
+        ...storico.matchAll(/\(([^()]*)\)/g)
+    ].map(m => {
+
+        const v = m[1].split(";");
+
+        return {
+            data: v[0],
+            quantita: Number(v[1]),
+            prezzo: Number(v[2]),
+            commissioni: Number(v[3]),
+            valuta: "EUR"
+        };
+
+    });
+
+    return {
+        rif: p[0],
+        isin: p[1],
+        nome: p[2],
+        quantita: Number(p[3]),
+        prezzo: Number(p[4]),
+        operazioni
+    };
+}
+
+
+// =====================================
+// TABELLA PRINCIPALE
+// =====================================
+
+function visualizzaETF() {
+
+    const tbody =
+        document.querySelector("#tabellaPrincipale tbody");
+
+    tbody.innerHTML = "";
+
+    righeFile.forEach((r,i) => {
+
+        if (!r.trim()) return;
+
+        const d = analizzaRiga(r);
+
+        const tr = document.createElement("tr");
+
+        [
+            d.rif,
+            d.isin,
+            d.nome,
+            d.quantita,
+            euro(d.prezzo)
+
+        ].forEach(v => {
+
+            const td = document.createElement("td");
+
+            td.textContent = v;
+
+            tr.appendChild(td);
+
+        });
+
+        tr.onclick = () => apriPopup(i);
+
+        tbody.appendChild(tr);
+
+    });
+}
+
+
+// =====================================
+// APERTURA POPUP
+// =====================================
+
+function apriPopup(i) {
+
+    indiceETF = i;
+
+    datiETF = analizzaRiga(righeFile[i]);
+
+    document.getElementById("titoloETF").textContent =
+        datiETF.nome;
+
+    document.getElementById("isinETF").textContent =
+        "ISIN: " + datiETF.isin;
+
+    document.getElementById("prezzoLive").value =
+        datiETF.prezzo.toFixed(3);
+
+    const finestra =
+        document.getElementById("finestra");
+
+    finestra.style.left = "50%";
+    finestra.style.top = "50%";
+    finestra.style.transform = "translate(-50%, -50%)";
+
+    aggiornaPopup();
+
+    document.getElementById("popup").style.display = "flex";
+
+}
+
+
+// =====================================
+// AGGIORNAMENTO E CALCOLI
+// =====================================
+
+function aggiornaPopup() {
+
+    if (!datiETF) return;
+
+    const live =
+        Number(document.getElementById("prezzoLive").value) || 0;
+
+    const ops = datiETF.operazioni;
+
+
+    // QUANTITÀ ACQUISTATE
+
+    const quantitaAcquisti = ops.reduce(
+        (s,o) => s + o.quantita, 0
+    );
+
+
+    // CONTROVALORE COMPLESSIVO
+
+    const controvalore = ops.reduce(
+        (s,o) => s + o.quantita * o.prezzo, 0
+    );
+
+
+    // COMMISSIONI
+
+    const commissioni = ops.reduce(
+        (s,o) => s + o.commissioni, 0
+    );
+
+
+    // PREZZO MEDIO PONDERATO
+
+    const prezzoMedio = quantitaAcquisti > 0
+        ? controvalore / quantitaAcquisti
+        : datiETF.prezzo;
+
+
+    // QUANTITÀ COMPLESSIVA
+
+    const quantita = quantitaAcquisti > 0
+        ? quantitaAcquisti
+        : datiETF.quantita;
+
+
+    // COSTO COMPLESSIVO
+
+    const costo = quantitaAcquisti > 0
+        ? controvalore + commissioni
+        : quantita * datiETF.prezzo;
+
+
+    // VALORE ATTUALE
+
+    const valoreAttuale = quantita * live;
+
+
+    // GAIN / LOSS
+
+    const gain = valoreAttuale - costo;
+
+
+    // VARIAZIONE COMPLESSIVA
+
+    const variazione = costo > 0
+        ? gain / costo * 100
+        : 0;
+
+
+    // VARIAZIONE PREZZO LIVE
+
+    const varLive = datiETF.prezzo > 0
+        ? (live / datiETF.prezzo - 1) * 100
+        : 0;
+
+    document.getElementById("varLive").textContent =
+        percentuale(varLive);
+
+    document.getElementById("varLive").style.color =
+        varLive >= 0 ? "green" : "red";
+
+
+    // =================================
+    // RIEPILOGO SOPRA LE COLONNE
+    // =================================
+
+    const celle = [
+
+        ["RIF.", datiETF.rif, "chiara"],
+
+        ["DATA", "", "chiara"],
+
+        ["VALUTA", "EUR", "chiara"],
+
+        ["Q.TÀ COMPLESSIVA", quantita, "chiara"],
+
+        ["PREZZO MEDIO", euro(prezzoMedio), "chiara"],
+
+        ["CONTROVALORE", euro(controvalore), "normale"],
+
+        ["COMMISSIONI", euro(commissioni), "normale"],
+
+        ["TOTALE ORDINE", euro(costo), "normale"],
+
+        ["VALORE ATTUALE", euro(valoreAttuale), "verde"],
+
+        ["VAR %", percentuale(variazione), "verde"],
+
+        ["GAIN / LOSS", euro(gain), "verde"]
+
+    ];
+
+    document.getElementById("riepilogo").innerHTML =
+        celle.map(c => `
+            <div class="cella ${c[2]}">
+                <small>${c[0]}</small>
+                ${c[1]}
+            </div>
+        `).join("");
+
+
+    // =================================
+    // STORICO ACQUISTI
+    // =================================
+
+    const tbody =
+        document.getElementById("righeStorico");
+
+    tbody.innerHTML = "";
+
+    ops.forEach((o,i) => {
+
+        const contro = o.quantita * o.prezzo;
+
+        const totale = contro + o.commissioni;
+
+        const attuale = o.quantita * live;
+
+        const gainRiga = attuale - totale;
+
+        const varRiga = totale > 0
+            ? gainRiga / totale * 100
+            : 0;
+
+
+        const valori = [
+
+            i+1,
+
+            o.data,
+
+            o.valuta || "EUR",
+
+            o.quantita,
+
+            "€ " + euro(o.prezzo),
+
+            "€ " + euro(contro),
+
+            "€ " + euro(o.commissioni),
+
+            "€ " + euro(totale),
+
+            "€ " + euro(attuale),
+
+            percentuale(varRiga),
+
+            "€ " + euro(gainRiga)
+
+        ];
+
+
+        const tr = document.createElement("tr");
+
+        valori.forEach((v,j) => {
+
+            const td = document.createElement("td");
+
+            td.textContent = v;
+
+            if (j === 9 || j === 10) {
+
+                td.classList.add(
+                    gainRiga >= 0 ? "positivo" : "negativo"
+                );
+
+            }
+
+            tr.appendChild(td);
+
+        });
+
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+
+// =====================================
+// CHIUSURA POPUP
+// =====================================
+
+function chiudiPopup() {
+
+    document.getElementById("popup").style.display = "none";
+
+}
+
+
+// =====================================
+// POPUP TRASCINABILE
+// =====================================
+
+const finestra = document.getElementById("finestra");
+
+const testata = document.getElementById("testata");
+
+let trascina = false;
+
+let offsetX = 0;
+let offsetY = 0;
+
+testata.addEventListener("mousedown", function(e) {
+
+    if (e.target.tagName === "INPUT") return;
+
+    trascina = true;
+
+    const rect = finestra.getBoundingClientRect();
+
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    finestra.style.left = rect.left + "px";
+    finestra.style.top = rect.top + "px";
+
+    finestra.style.transform = "none";
+
+    e.preventDefault();
+
+});
+
+document.addEventListener("mousemove", function(e) {
+
+    if (!trascina) return;
+
+    let x = e.clientX - offsetX;
+    let y = e.clientY - offsetY;
+
+    x = Math.max(0, Math.min(
+        x,
+        window.innerWidth - finestra.offsetWidth
+    ));
+
+    y = Math.max(0, Math.min(
+        y,
+        window.innerHeight - 60
+    ));
+
+    finestra.style.left = x + "px";
+    finestra.style.top = y + "px";
+
+});
+
+document.addEventListener("mouseup", function() {
+
+    trascina = false;
+
+});
+
+
+// =====================================
+// SALVATAGGIO FILE TXT
+// =====================================
+
+function scaricaFile() {
+
+    const contenuto = righeFile.join("\r\n");
+
+    const blob = new Blob(
+        [contenuto],
+        {type:"text/plain;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "portafoglio_aggiornato.txt";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+
+}
+
+</script>
+
+</body>
+</html>
