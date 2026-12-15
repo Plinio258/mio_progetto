@@ -418,52 +418,58 @@ margin-left: 15px;
     box-sizing: border-box;
 }
 
-/* RIEPILOGO SOPRA LA TABELLA */
+
+/* =================================
+   RIEPILOGO ETF - TABELLA ALLINEATA
+================================= */
+
 #riepilogo {
-    display: grid;
-    grid-template-columns:
-        45px
-        110px
-        65px
-        90px
-        105px
-        95px
-        110px
-        115px
-        75px
-        130px;
-    gap: 1px;
-    background: #31568e;
+    width: 1000px;
+    min-width: 1000px;
+    table-layout: fixed;
+    border-collapse: collapse;
     margin-bottom: 5px;
-}
-
-.cella {
-    height: 43px;
-    min-width: 0;
-    padding: 3px 2px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
     font-size: 11px;
-    font-weight: bold;
-    background: #778ca5;
-    color: white;
-    overflow: hidden;
+    text-align: center;
 }
 
-.cella small {
+#riepilogo td {
+    border: 1px solid #899cac;
+    padding: 3px 2px;
+    height: 43px;
+    font-weight: bold;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#riepilogo td small {
+    display: block;
     font-size: 9px;
     font-weight: normal;
     margin-bottom: 3px;
-    white-space: normal;
 }
 
-.cella.chiara { background: #d7e8f4; color: #31568e; }
-.cella.verde { background: #54883c; color: white; }
-.cella.rosso { background: #d44b4b; color: white; }
-.cella.rosso { background: #d44b4b; color: white; }
+#riepilogo td.chiara {
+    background: #d7e8f4;
+    color: #31568e;
+}
+
+#riepilogo td.normale {
+    background: #778ca5;
+    color: white;
+}
+
+#riepilogo td.verde {
+    background: #54883c;
+    color: white;
+}
+
+#riepilogo td.rosso {
+    background: #d44b4b;
+    color: white;
+}
+
 
 /* TABELLA STORICO */
 #tabellaStorico {
@@ -492,15 +498,14 @@ margin-left: 15px;
     text-overflow: ellipsis;
 }
 
-/* RIGHE DISPARI */
 #tabellaStorico tbody tr:nth-child(odd) td {
     background: #dfedf7;
 }
 
-/* RIGHE PARI */
 #tabellaStorico tbody tr:nth-child(even) td {
     background: #c9dfef;
 }
+
 #tabellaStorico th:nth-child(10),
 #tabellaStorico th:nth-child(11) { background: #c4dfae; }
 .positivo { color: #4b843b !important; }
@@ -1578,7 +1583,8 @@ function aggiornaPopupETF() {
     elementoVarLive.textContent = percentualeETF(varLive);
     elementoVarLive.style.color = varLive >= 0 ? "green" : "red";
 
-      const celle = [
+
+const celle = [
     ["RIEPILOGO", "ETF", "chiara"],
     ["DATA", "—", "normale"],
     ["QUANTITÀ", quantita, "chiara"],
@@ -1591,12 +1597,16 @@ function aggiornaPopupETF() {
     ["GAIN / LOSS", "€ " + euroETF(gain), gain >= 0 ? "verde" : "rosso"]
 ];
 
-    document.getElementById("riepilogo").innerHTML = celle.map(c => `
-        <div class="cella ${c[2]}">
+document.getElementById("riepilogoCorpo").innerHTML =
+    "<tr>" +
+    celle.map(c => `
+        <td class="${c[2]}">
             <small>${escapeHtml(c[0])}</small>
             ${escapeHtml(String(c[1]))}
-        </div>
-    `).join("");
+        </td>
+    `).join("") +
+    "</tr>";
+
 
     const tbody = document.getElementById("righeStorico");
     tbody.innerHTML = "";
@@ -1892,7 +1902,21 @@ if(!aggiornamentoInCorso)updateAll();
         </div>
 
         <div id="contenitoreDati">
-            <div id="riepilogo"></div>
+           <table id="riepilogo">
+    <colgroup>
+        <col style="width:45px">
+        <col style="width:110px">
+        <col style="width:65px">
+        <col style="width:90px">
+        <col style="width:105px">
+        <col style="width:95px">
+        <col style="width:110px">
+        <col style="width:115px">
+        <col style="width:75px">
+        <col style="width:130px">
+    </colgroup>
+    <tbody id="riepilogoCorpo"></tbody>
+</table>
             <table id="tabellaStorico">
                     <colgroup>
     <col style="width:45px">
