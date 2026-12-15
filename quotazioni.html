@@ -415,12 +415,23 @@ margin-left: 15px;
 #tabellaStorico {
     width: 1000px;
     min-width: 1000px;
+    box-sizing: border-box;
 }
 
 /* RIEPILOGO SOPRA LA TABELLA */
 #riepilogo {
     display: grid;
-    grid-template-columns: 45px 110px 60px 65px 90px 105px 95px 110px 115px 75px 130px;
+    grid-template-columns:
+        45px
+        110px
+        65px
+        90px
+        105px
+        95px
+        110px
+        115px
+        75px
+        130px;
     gap: 1px;
     background: #31568e;
     margin-bottom: 5px;
@@ -481,8 +492,15 @@ margin-left: 15px;
     text-overflow: ellipsis;
 }
 
-#tabellaStorico tbody tr:nth-child(even) td { background: #c9dfef; }
-#tabellaStorico tbody td:first-child { background: #c9dfef; }
+/* RIGHE DISPARI */
+#tabellaStorico tbody tr:nth-child(odd) td {
+    background: #dfedf7;
+}
+
+/* RIGHE PARI */
+#tabellaStorico tbody tr:nth-child(even) td {
+    background: #c9dfef;
+}
 #tabellaStorico th:nth-child(10),
 #tabellaStorico th:nth-child(11) { background: #c4dfae; }
 .positivo { color: #4b843b !important; }
