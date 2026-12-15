@@ -470,6 +470,13 @@ margin-left: 15px;
     color: white;
 }
 
+/* Prime due celle del riepilogo */
+#riepilogo tr td:nth-child(1),
+#riepilogo tr td:nth-child(2) {
+    background: #bdd6ed;
+    color: #173c60;
+    border: none;
+}
 
 /* TABELLA STORICO */
 #tabellaStorico {
@@ -1137,8 +1144,9 @@ const prezzo=Number(data.price);
 const variazione=Number(data.change_pct);
 // Memorizza la quotazione per il collegamento con gli ETF
 quotazioniETF[ticker.symbol]={
-    prezzo:prezzo,
-    valuta:data.currency||""
+    prezzo: prezzo,
+    valuta: data.currency || "",
+    variazione: variazione
 };
 if(!Number.isFinite(prezzo)||!Number.isFinite(variazione))throw new Error("Dati quotazione non validi");
 const changeClass=variazione>=0?"positivo":"negativo";
@@ -1547,11 +1555,30 @@ function apriSchedaETF_operazioni() {
 
     const ticker = tickers.find(t => t.id === etfSelezionato.id);
     const quotazione = ticker ? quotazioniETF[ticker.symbol] : null;
-    const prezzoLive = quotazione && Number.isFinite(quotazione.prezzo)
-        ? quotazione.prezzo : etfSelezionato.prezzo;
+   const prezzoLive = quotazione && Number.isFinite(quotazione.prezzo)
+    ? quotazione.prezzo : etfSelezionato.prezzo;
+
+const variazioneLive = quotazione &&
+    Number.isFinite(quotazione.variazione)
+    ? quotazione.variazione
+    : null;
 
     document.getElementById("prezzoLive").value = Number(prezzoLive || 0).toFixed(3);
 
+const elementoVarLive = document.getElementById("varLive");
+
+if (variazioneLive !== null) {
+    elementoVarLive.textContent =
+        (variazioneLive > 0 ? "+" : "") +
+        variazioneLive.toFixed(2) + "%";
+
+    elementoVarLive.style.color =
+        variazioneLive >= 0 ? "green" : "red";
+} else {
+    elementoVarLive.textContent = "--";
+    elementoVarLive.style.color = "#333";
+}
+    
     // Centra il popup su desktop e smartphone; il CSS regola la larghezza mobile.
     const finestra = document.getElementById("finestra");
     finestra.style.left = "50%";
@@ -1577,13 +1604,7 @@ function aggiornaPopupETF() {
     const valoreAttuale = quantita * live;
     const gain = valoreAttuale - costo;
     const variazione = costo > 0 ? gain / costo * 100 : 0;
-    const varLive = etfSelezionato.prezzo > 0 ? (live / etfSelezionato.prezzo - 1) * 100 : 0;
-
-    const elementoVarLive = document.getElementById("varLive");
-    elementoVarLive.textContent = percentualeETF(varLive);
-    elementoVarLive.style.color = varLive >= 0 ? "green" : "red";
-
-
+   
 const celle = [
     ["", "", "chiara"],
     ["", "", "chiara"],
@@ -1894,11 +1915,13 @@ if(!aggiornamentoInCorso)updateAll();
                 <div id="titoloETF">Scheda ETF</div>
                 <small id="isinETF"></small>
             </div>
-            <div id="quotazione">
-                <label for="prezzoLive">Prezzo live €:</label>
-                <input type="text" id="prezzoLive" readonly>
-                <span id="varLive">--</span>
-            </div>
+           
+<div id="quotazione">
+    <label for="prezzoLive">Prezzo live €:</label>
+    <input type="text" id="prezzoLive" readonly>
+    <span id="varLive">--</span>
+</div>
+
         </div>
 
         <div id="contenitoreDati">
