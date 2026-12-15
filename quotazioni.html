@@ -482,7 +482,7 @@ margin-left: 15px;
 }
 
 #tabellaStorico tbody tr:nth-child(even) td { background: #c9dfef; }
-#tabellaStorico tbody td:first-child { background: #efc6a9; }
+#tabellaStorico tbody td:first-child { background: #c9dfef; }
 #tabellaStorico th:nth-child(10),
 #tabellaStorico th:nth-child(11) { background: #c4dfae; }
 .positivo { color: #4b843b !important; }
@@ -1560,20 +1560,18 @@ function aggiornaPopupETF() {
     elementoVarLive.textContent = percentualeETF(varLive);
     elementoVarLive.style.color = varLive >= 0 ? "green" : "red";
 
-    // Le 11 celle seguono esattamente le 11 colonne dello storico.
-    const celle = [
-        ["RIEPILOGO", "ETF", "chiara"],
-        ["DATA", "—", "normale"],
-        ["VALUTA", "EUR", "normale"],
-        ["QUANTITÀ", quantita, "chiara"],
-        ["PREZZO MEDIO", "€ " + euroETF(prezzoMedio), "chiara"],
-        ["CONTROVALORE", "€ " + euroETF(controvalore), "normale"],
-        ["COMMISSIONI", "€ " + euroETF(commissioni), "normale"],
-        ["TOTALE ORDINE", "€ " + euroETF(costo), "normale"],
-        ["VALORE ATTUALE", "€ " + euroETF(valoreAttuale), "verde"],
-        ["VAR %", percentualeETF(variazione), variazione >= 0 ? "verde" : "rosso"],
-        ["GAIN / LOSS", "€ " + euroETF(gain), gain >= 0 ? "verde" : "rosso"]
-    ];
+      const celle = [
+    ["RIEPILOGO", "ETF", "chiara"],
+    ["DATA", "—", "normale"],
+    ["QUANTITÀ", quantita, "chiara"],
+    ["PREZZO MEDIO", "€ " + euroETF(prezzoMedio), "chiara"],
+    ["CONTROVALORE", "€ " + euroETF(controvalore), "normale"],
+    ["COMMISSIONI", "€ " + euroETF(commissioni), "normale"],
+    ["TOTALE ORDINE", "€ " + euroETF(costo), "normale"],
+    ["VALORE ATTUALE", "€ " + euroETF(valoreAttuale), "verde"],
+    ["VAR %", percentualeETF(variazione), variazione >= 0 ? "verde" : "rosso"],
+    ["GAIN / LOSS", "€ " + euroETF(gain), gain >= 0 ? "verde" : "rosso"]
+];
 
     document.getElementById("riepilogo").innerHTML = celle.map(c => `
         <div class="cella ${c[2]}">
@@ -1599,13 +1597,18 @@ function aggiornaPopupETF() {
         const attuale = q * live;
         const gainRiga = attuale - totale;
         const varRiga = totale > 0 ? gainRiga / totale * 100 : 0;
-        const valori = [
-            i + 1, o.data || "", o.valuta || "EUR", q,
-            "€ " + euroETF(prezzo), "€ " + euroETF(contro),
-            "€ " + euroETF(commissione), "€ " + euroETF(totale),
-            "€ " + euroETF(attuale), percentualeETF(varRiga) + "%",
-            "€ " + euroETF(gainRiga)
-        ];
+       const valori = [
+    i + 1,
+    o.data || "",
+    q,
+    "€ " + euroETF(prezzo),
+    "€ " + euroETF(contro),
+    "€ " + euroETF(commissione),
+    "€ " + euroETF(totale),
+    "€ " + euroETF(attuale),
+    percentualeETF(varRiga),
+    "€ " + euroETF(gainRiga)
+];
         const tr = document.createElement("tr");
         valori.forEach((v,j) => {
             const td = document.createElement("td");
@@ -1865,7 +1868,7 @@ if(!aggiornamentoInCorso)updateAll();
             </div>
             <div id="quotazione">
                 <label for="prezzoLive">Prezzo live €:</label>
-                <input type="number" id="prezzoLive" step="0.001" oninput="aggiornaPopupETF()">
+                <input type="text" id="prezzoLive" readonly>
                 <span id="varLive">--</span>
             </div>
         </div>
@@ -1873,19 +1876,32 @@ if(!aggiornamentoInCorso)updateAll();
         <div id="contenitoreDati">
             <div id="riepilogo"></div>
             <table id="tabellaStorico">
-                <colgroup>
-                    <col style="width:45px"><col style="width:110px"><col style="width:60px">
-                    <col style="width:65px"><col style="width:90px"><col style="width:105px">
-                    <col style="width:95px"><col style="width:110px"><col style="width:115px">
-                    <col style="width:75px"><col style="width:130px">
+                    <colgroup>
+    <col style="width:45px">
+    <col style="width:110px">
+    <col style="width:65px">
+    <col style="width:90px">
+    <col style="width:105px">
+    <col style="width:95px">
+    <col style="width:110px">
+    <col style="width:115px">
+    <col style="width:75px">
+    <col style="width:130px">
                 </colgroup>
-                <thead>
-                    <tr>
-                        <th>N.</th><th>Data</th><th>Valuta</th><th>Q.tà</th>
-                        <th>Prezzo</th><th>Controvalore</th><th>Commissioni</th>
-                        <th>Totale</th><th>Valore attuale</th><th>Var %</th><th>Gain / Loss</th>
-                    </tr>
-                </thead>
+               <thead>
+    <tr>
+        <th>N.</th>
+        <th>Data</th>
+        <th>Q.tà</th>
+        <th>Prezzo</th>
+        <th>Controvalore</th>
+        <th>Commissioni</th>
+        <th>Totale</th>
+        <th>Valore attuale</th>
+        <th>Var %</th>
+        <th>Gain / Loss</th>
+    </tr>
+</thead>
                 <tbody id="righeStorico"></tbody>
             </table>
         </div>
